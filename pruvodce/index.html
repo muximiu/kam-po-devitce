@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Průvodce pro deváťáky: kam po devítce</title>
+<meta name="description" content="Čtyři krátké kroky od toho, co tě baví, ke třem oborům do přihlášky na střední.">
+<meta property="og:title" content="Jsi v devítce a nevíš kam?">
+<meta property="og:description" content="Čtyři krátké kroky od toho, co tě baví, ke třem oborům do přihlášky na střední.">
+<meta property="og:locale" content="cs_CZ">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:wght@600;700&display=swap">
+<link rel="stylesheet" href="pruvodce.css">
+</head>
+<body>
+<header><div class="sirka">
+  <div class="hlava"><b>Kam po devítce</b><a href="../">Podrobně i pro rodiče</a></div>
+  <nav aria-label="Postup"><ol class="trat" id="trat">
+    <li><button type="button" id="st-1">Co tě baví</button></li><li><button type="button" id="st-2">Směry</button></li>
+    <li><button type="button" id="st-3">Školy</button></li><li><button type="button" id="st-4">Tvoje tři</button></li>
+  </ol></nav>
+</div></header>
+
+<main id="obsah"><div class="sirka">
+  <section class="krok" id="krok-1">
+    <div class="uvod"><h1 tabindex="-1">Co tě baví, i když to není na známky?</h1><p class="tise">Klepni na všechno, co sedí. Stačí tři.</p></div>
+    <div class="veci" id="veci"></div>
+    <button type="button" class="odkaz" id="vim">Už vím, jaký obor chci</button>
+  </section>
+
+  <section class="krok" id="krok-2" hidden>
+    <div class="uvod"><h1 tabindex="-1" id="smery-nadpis">Kam to může vést</h1><p class="tise" id="smery-popis">Vyber, co si chceš prohlédnout blíž.</p></div>
+    <div class="otazka" id="potom-obal"><b id="potom-popis">Co po škole?</b><div class="volby" id="potom" role="group" aria-labelledby="potom-popis"></div></div>
+    <div class="smery" id="smery"></div>
+    <div class="hledej"><label for="obor"><b id="obor-popis">Chybí ti tu něco?</b></label><input type="search" id="obor" placeholder="Napiš obor, třeba truhlář" autocomplete="off"><div class="naseptavac" id="obor-seznam"></div></div>
+  </section>
+
+  <section class="krok" id="krok-3" hidden>
+    <div class="uvod"><h1 tabindex="-1">Kde se to učí</h1><p class="tise" id="co-hledam"></p></div>
+    <div class="panel" id="misto-panel">
+      <label for="misto">Odkud budeš jezdit?</label>
+      <input type="text" id="misto" placeholder="Napiš obec" autocomplete="off"><div class="naseptavac" id="misto-seznam"></div>
+      <button type="button" class="odkaz" id="cela">Přeskočit, ukaž celé Česko</button>
+    </div>
+    <p class="odkud" id="odkud" hidden><b id="odkud-text"></b> <button type="button" class="odkaz" id="zmenit">změnit</button></p>
+    <div id="vysledky" hidden>
+      <div class="otazka"><div class="volby" id="okruh" role="group" aria-label="Jak daleko"></div></div>
+      <div class="panel" id="body-panel">
+        <div class="body-radek"><label for="body">Body z testů nanečisto</label><output id="body-cislo" for="body">?</output></div>
+        <input type="range" id="body" min="0" max="100" value="50">
+        <p class="tise" id="body-popis">Čeština a matika dohromady, ze 100. Posuň a uvidíš, kam by to stačilo. Nikam se to neposílá.</p>
+      </div>
+      <p class="souhrn" id="souhrn" aria-live="polite"></p>
+      <ol class="skoly bez-bodu" id="seznam"></ol>
+      <button type="button" class="dalsi" id="dalsi" hidden>Další školy</button>
+    </div>
+  </section>
+
+  <section class="krok" id="krok-4" hidden>
+    <div class="uvod"><h1 tabindex="-1">Tvoje tři volby</h1><p>Nahoru patří to, co chceš nejvíc. Šanci na další místa si tím nesnížíš.</p></div>
+    <div id="tri"></div>
+    <div id="rady"></div>
+    <div class="podrobnosti" id="podrobnosti" hidden><a class="dalsi" id="podrobnosti-odkaz" href="../#vyber">Ukázat podrobnosti</a><p class="tise">Přidá tyhle obory do Mého výběru na podrobné stránce. Hodí se, až to budeš probírat s rodiči.</p></div>
+    <div class="ted" id="ted"></div>
+  </section>
+
+  <footer>
+    <details>
+      <summary>Odkud to víme</summary>
+      <p><b>Školy a obory</b> jsou z rejstříku škol ministerstva školství a z dat CERMATu. Průvodce ukazuje jen denní studium bez školného. Ostatní obory najdeš na <a href="../">podrobné stránce</a>.</p>
+      <p><b>Stačilo tolik bodů</b> znamená nejnižší počet bodů z jednotné zkoušky, se kterým školy v letech <span data-roky></span> někoho přijaly. Školy přidávají známky a vlastní podmínky, takže to není slib.</p>
+      <p><b>Popisy oborů, hodiny a řidičák</b> vycházejí z úředních rámcových programů na <a href="https://edu.gov.cz">edu.gov.cz</a>. Popisy jsme zkrátili. Hodiny jsou průměr za celé studium, zaokrouhlený, a do věd počítáme i informatiku. Škola si část hodin určuje sama.</p>
+      <p><b>Která činnost vede ke kterému oboru, je náš odhad.</b> Pomáhá nám databáze povolání <a href="https://www.onetcenter.org/database.html">O*NET 30.1</a> (U.S. Department of Labor, CC BY 4.0). Není to test osobnosti. Když ti nic nesedí, zkus výchovného poradce ve škole.</p>
+      <p><b>Co si stránka pamatuje.</b> Tvoje volby zůstanou jen v tomhle prohlížeči. Obec ani body se neukládají.</p>
+      <p>Polohy obcí a škol © ČÚZK (CC BY 4.0).</p>
+    </details>
+  </footer>
+</div></main>
+
+<div class="lista" id="lista"><div class="sirka"><div id="lista-text" aria-live="polite"></div><button type="button" class="hlavni" id="hlavni"></button></div></div>
+
+<script src="pruvodce.js"></script>
+</body>
+</html>

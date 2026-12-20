@@ -58,6 +58,8 @@ cite { font-style: normal; color: var(--tlumene); font-size: 0.85em; white-space
 main { padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem; max-width: 96rem; margin: 0 auto; outline: none; }
 .uvod { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
 .uvod p { max-width: 65ch; }
+.pro-devataky a { display: block; padding: 0.75rem 1rem; border-radius: 6px; background: var(--jemne); color: var(--inkoust); text-decoration: none; }
+.pro-devataky b { font-weight: 600; text-decoration: underline; text-underline-offset: 0.15em; }
 .pohled > h2 { margin: 2.25rem 0 0.9rem; }
 
 /* search view */
