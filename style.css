@@ -161,7 +161,7 @@ select, input[type="text"], input[type="search"] { width: 100%; min-height: 2.5r
 .sv-o .sv-duta { fill: var(--plocha); stroke: var(--lo); stroke-width: 4; } .sv-u .sv-duta { fill: var(--plocha); stroke: var(--lu); stroke-width: 4; }
 .sv-carky line { stroke-dasharray: 2 12; }
 figcaption { max-width: 65ch; margin-top: 0.9rem; }
-div + .sloupce { margin-top: 2.5rem; }
+div + .sloupce, section + .sloupce { margin-top: 2.5rem; }
 .sloupce { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem 3.5rem; }
 .sloupce > div { max-width: 65ch; display: grid; gap: 0.8rem; align-content: start; }
 .otazky { margin: 0; display: grid; gap: 0.2rem; }
@@ -174,12 +174,13 @@ table { border-collapse: collapse; width: 100%; background: var(--plocha); }
 th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--linka); }
 th { font-size: 0.875rem; color: var(--tlumene); font-weight: 600; }
 .cislo { text-align: right; font-variant-numeric: tabular-nums; }
-.formy { min-width: 38rem; } .domovy { min-width: 34rem; }
+.formy { min-width: 38rem; } .vyjezdy { min-width: 46rem; } .vyjezdy td:nth-child(2) { white-space: nowrap; } .domovy { min-width: 34rem; }
 .pozor { margin: 1.75rem 0; padding: 1.1rem 1.3rem; border-left: 5px solid var(--duraz); background: var(--plocha); display: grid; gap: 0.5rem; }
 .pozor p, .pozor ul { max-width: 70ch; margin: 0; }
 .pozor ul { padding-left: 1.2rem; display: grid; gap: 0.25rem; }
 .skupina { margin-top: 2.25rem; }
 .skupina > p { max-width: 65ch; margin-top: 0.35rem; color: var(--tlumene); }
+.skupina > .tabulka-posun { margin: 1.1rem 0 0.6rem; }
 .zaznamy { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 0 2.5rem; }
 .zaznam { border-top: 1px solid var(--linka); padding: 1rem 0 1.2rem; display: grid; gap: 0.35rem; align-content: start; margin-top: 0.9rem; }
 .zaznam h3 { font-size: 1.08rem; font-weight: 600; }
@@ -231,6 +232,9 @@ th { font-size: 0.875rem; color: var(--tlumene); font-weight: 600; }
   .program .hvezda { grid-column: 2; grid-row: 1; }
   .souhrn-ovladani, .souhrn-ovladani label, .hledat-text input { width: 100%; }
   .osa li { grid-template-columns: 1fr; }
+  .vyjezdy { min-width: 0; } .vyjezdy thead { display: none; } .vyjezdy tr { display: grid; gap: 0.2rem; padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--linka); }
+  .vyjezdy th, .vyjezdy td { padding: 0; border: 0; } .vyjezdy th { font-size: 1rem; color: var(--inkoust); }
+  .vyjezdy [data-popis]::before { content: attr(data-popis) ": "; color: var(--tlumene); }
   .zaznam dl { grid-template-columns: 1fr; gap: 0; } .zaznam dd { margin-bottom: 0.4rem; }
   .nav-vyber { margin-left: 0; }
   .vyber li { grid-template-columns: 1.6rem minmax(0, 1fr); }

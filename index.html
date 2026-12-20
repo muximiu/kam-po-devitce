@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kam po devítce</title>
-<meta name="claude:search" content="Interaktivní průvodce středními školami v Česku pro žáky 9. tříd, kteří nastupují v září 2027. Filtry podle zájmu, typu osobnosti (RIASEC), oboru, místa, ceny, formy studia a domova mládeže, mapa škol, zájem uchazečů a skóre přijatých, termíny přihlášek, dálkové a distanční studium, internáty a stipendia v zahraničí. Hledání střední školy, přijímačky, učební obory, gymnázia.">
+<meta name="claude:search" content="Interaktivní průvodce středními školami v Česku pro žáky 9. tříd, kteří nastupují v září 2027. Filtry podle zájmu, typu osobnosti (RIASEC), oboru, místa, ceny, formy studia a domova mládeže, mapa škol, zájem uchazečů a skóre přijatých, termíny přihlášek, dálkové a distanční studium, internáty, výjezdy škol do zahraničí přes Erasmus+, výměnné pobyty, odborné stáže a stipendia v zahraničí. Hledání střední školy, přijímačky, učební obory, gymnázia.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,6 +89,9 @@
             <div class="pole"><label for="forma">Forma</label>
               <select id="forma"><option value="">všechny</option><option value="d">denní</option><option value="k">dálková</option><option value="o">distanční</option><option value="m">kombinovaná</option><option value="v">večerní</option></select></div>
           </div>
+          <div class="pole"><label for="vyjezdy">Výjezdy do zahraničí</label>
+            <select id="vyjezdy"><option value="">nezáleží</option><option value="erasmus">škola je zapojená v Erasmus+</option><option value="staz">odborné stáže v cizině</option><option value="mesic">pobyt aspoň na měsíc</option><option value="nemecko">projekt s německou školou</option></select></div>
+          <p class="drobne">Najde školy, u kterých o výjezdech máme doklad z let 2020–2025. <a href="#zahranici">Jaké jsou možnosti</a></p>
           <label class="zaskrt"><input type="checkbox" id="snadne"><span>V roce <span data-rok></span> měl místo každý, kdo splnil podmínky</span></label>
           <label class="zaskrt"><input type="checkbox" id="znevyhodneni"> I obory určené hlavně žákům se zdravotním znevýhodněním</label>
           <label class="zaskrt"><input type="checkbox" id="nenabizene"><span>I obory, které má škola v rejstříku, ale v roce <span data-rok></span> je nenabízela</span></label>
@@ -229,6 +232,7 @@
       <li>Kolik žáků odejde během prvního ročníku?</li>
       <li>Jak pomáháte žákům s doporučením poradny?</li>
       <li>Mají místo v domově mládeže i noví žáci a do kdy se tam hlásí?</li>
+      <li>Jezdí žáci mého oboru do zahraničí? Kolik jich bylo loni, na jak dlouho, podle čeho je vybíráte a co platí rodina?</li>
     </ul></div>
 </section>
 
@@ -269,11 +273,31 @@
 </section>
 
 <section class="pohled" id="pohled-zahranici" data-pohled="zahranici" hidden>
-  <div class="uvod"><h1>Zahraničí v angličtině a levně</h1>
-  <p id="zahranici-uvod">Na září 2027 ještě berou přihlášky čtyři dánská gymnázia s výukou v angličtině. Po devíti letech školy výslovně bere jen Birkerød, ostatních se zeptejte dřív, než začnete cokoli vyplňovat. Internát vyjde zhruba na 80 až 200 tisíc Kč ročně. Českou přihlášku podejte do 22. 2. 2027 tak jako tak.</p>
-  <p>Velká stipendia do USA a Británie už přihlášky uzavřela. Hlásit se o ně dá na podzim 2027 z prvního ročníku české střední školy.</p>
-  <p class="drobne">IB Diploma je mezinárodní maturita, dvouletý program. Pre-IB je přípravný rok před ní. A-levels jsou britská obdoba maturity. Přepočty na koruny jsou podle kurzu ČNB z 18. 12. 2026.</p></div>
-  <div id="zahranici-seznam"></div>
+  <div class="uvod"><h1>Výjezdy a školy v zahraničí</h1>
+  <p>Do ciziny se dá jet se školou, během střední na vlastní pěst, nebo studovat rovnou tam. Nejsnazší je první cesta, protože pobyt zařídí škola a přispívá na něj grant. Proto se vyplatí ptát se na výjezdy už při výběru školy.</p></div>
+
+  <section class="skupina"><h2>Se školou</h2>
+    <p>Přes program Erasmus+ jezdí žáci na výměny, pobyty a odborné stáže. Sám se žák přihlásit nemůže, o peníze žádá škola a ta také vybírá, kdo pojede. Akreditovaná škola může o peníze žádat pravidelně, ostatní mají jednotlivé projekty. Program v dnešní podobě běží do roku 2027 a <a href="https://www.europarl.europa.eu/legislative-train/spotlight-MFF%202028-2034/file-erasmus-programme-2028%E2%80%932034">o jeho pokračování od roku 2028</a> se ještě jedná.</p>
+    <div class="tabulka-posun"><table class="vyjezdy">
+      <thead><tr><th scope="col">Druh výjezdu</th><th scope="col">Jak dlouho</th><th scope="col">Jak to vypadá</th><th scope="col">Kolik žáků vyjelo v roce <span id="vyjezdy-rok"></span></th><th scope="col">Které školy</th></tr></thead>
+      <tbody id="vyjezdy-telo"></tbody>
+    </table></div>
+    <p class="drobne">Počítáme výjezdy žáků ve věku 15 až 19 let z celé republiky. Škola, kterou filtr nenajde, může jezdit také, jen o tom nemáme doklad. <a href="#zdroje">Odkud údaje jsou</a></p>
+    <div class="zaznamy" id="zahranici-skola"></div>
+  </section>
+
+  <section class="skupina"><h2>Na vlastní pěst</h2>
+    <p>Programy a příspěvky, o které se žák hlásí sám. Většinou až ze střední školy a s předstihem půl roku až rok. Řediteli to řekněte dřív, než podáte přihlášku.</p>
+    <div class="zaznamy" id="zahranici-sam"></div>
+  </section>
+
+  <section class="skupina"><h2>Místo české školy</h2>
+    <p id="zahranici-uvod">Na září 2027 ještě berou přihlášky čtyři dánská gymnázia s výukou v angličtině. Po devíti letech školy výslovně bere jen Birkerød, ostatních se zeptejte dřív, než začnete cokoli vyplňovat. Internát vyjde zhruba na 80 až 200 tisíc Kč ročně. S francouzštinou na úrovni B1 jsou otevřené také české sekce ve Francii. Českou přihlášku podejte do 22. 2. 2027 tak jako tak.</p>
+    <p>Velká stipendia do USA a Británie už přihlášky uzavřela. Hlásit se o ně dá na podzim 2027 z prvního ročníku české střední školy.</p>
+    <p class="drobne">IB Diploma je mezinárodní maturita, dvouletý program. Pre-IB je přípravný rok před ní. A-levels jsou britská obdoba maturity. Přepočty na koruny jsou podle kurzu ČNB z 18. 12. 2026.</p>
+    <div class="zaznamy" id="zahranici-misto"></div>
+  </section>
+
   <div class="sloupce">
     <div><h2>Když odjede na rok</h2>
       <p>Ředitel české školy může studium přerušit nejvýš na dva roky, žák po tu dobu není žákem školy <cite>§ 66 odst. 5</cite>. Druhá možnost je individuální plán, při kterém místo zůstává <cite>§ 18</cite>. Dohodněte to před odjezdem.</p></div>
@@ -315,6 +339,9 @@
     <p>Štítky jako umělá inteligence nebo kybernetická bezpečnost hledají slova v názvu zaměření, který škola nahlásila pro přijímačky <span data-rok></span>. Samostatný obor „umělá inteligence“ ani „kybernetická bezpečnost“ v rejstříku není, školy je učí jako zaměření jiného oboru, nejčastěji informačních technologií. Škola, která téma učí a v názvu zaměření ho nemá, se pod štítkem neobjeví. Co se pod názvem opravdu učí, ukáže až učební plán na webu školy.</p>
     <h2>Pravidla přijímání a zákon</h2>
     <p>Termíny jsou z <a href="https://msmt.gov.cz/media/wp-content/uploads/2026/08/Casovy-harmonogram_2026-2027.pdf">harmonogramu ministerstva</a> a <a href="https://prijimacky.cermat.gov.cz/files/files/Pruvodce_pro_uchazece_2027.pdf">průvodce pro uchazeče</a>, paragrafy ze <a href="https://www.zakonyprolidi.cz/cs/2004-561/zneni-20270101">školského zákona ve znění od 1. 1. 2027</a>.</p>
+    <h2>Výjezdy do zahraničí</h2>
+    <p>Počty výjezdů, jejich délka a země jsou z <a href="https://erasmus-plus.ec.europa.eu/cs/resources-and-tools/factsheets-statistics-evaluations/statistics/data/learning-mobility-projects">otevřených dat Evropské komise</a> o programu Erasmus+ za roky 2022–2024, novější zatím nejsou. Jeden žák mohl jet víckrát. Akreditace a projekty jsou ze <a href="https://www.dzs.cz/sites/default/files/2026-11/Seznam%20akreditovan%C3%BDch%20organizac%C3%AD.pdf">seznamů Domu zahraniční spolupráce</a> a <a href="https://erasmus-plus.ec.europa.eu/projects/projects-lists">seznamů projektů Komise</a> z výzev 2020–2025, projekty s německou školou z výročních zpráv <a href="https://www.fondbudoucnosti.cz/">Česko-německého fondu budoucnosti</a> za roky 2022–2025. Odkaz na stránku školy jsme hledali na jejím webu.</p>
+    <p>Když u školy o výjezdech nic není, neznamená to, že nikam nejezdí. Asi u pětiny žáků ze školního vzdělávání data neuvádějí školu, projekty schválené v roce 2026 zveřejnili jen pod čísly a školy, které jezdí přes projekt kraje nebo jiné organizace, v seznamech nejsou. Údaje platí za celou školu, ne za obor, a projekt může být i jen pro učitele. Ptejte se proto přímo školy.</p>
     <h2>Ručně ověřované údaje</h2>
     <p>Dálkové a netradiční školy, stipendia a zahraničí jsme četli jednotlivě. U každého údaje je odkaz, datum a druh zdroje. Web školy nebo pořadatele znamená, že jde o jejich vlastní tvrzení.</p>
     <h2>Co průvodce nedělá</h2>

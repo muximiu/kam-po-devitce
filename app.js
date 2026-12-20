@@ -48,7 +48,7 @@ let vysledek = [], zobrazeno = STRANKA, rozbalene = new Set();
 
 const vychozi = () => ({
   oblasti: [], temata: [], typy: {}, jenSedi: false, cesty: ["v", "o", "u"], misto: null, okruh: 30, kraj: "", dm: false, cena: "0",
-  forma: "", snadne: false, znevyhodneni: false, nenabizene: false, text: "", razeni: "auto",
+  forma: "", vyjezdy: "", snadne: false, znevyhodneni: false, nenabizene: false, text: "", razeni: "auto",
 });
 let F = vychozi();
 
@@ -61,6 +61,42 @@ function nactiVyber() {
 function ulozVyber() {
   try { localStorage.setItem("vyber-v1", JSON.stringify(vyber)); } catch { /* private mode: the selection lasts for this visit */ }
   $("pocet-vyber").textContent = vyber.length;
+}
+
+/* ------------------------------------------------------------------ stays abroad: s.v comes from stays_abroad() in build_web.py
+   a accreditation (call year), p latest project call, n stays of pupils 15-19 in 2022-2024, of it s work placements and m a month or longer,
+   x stays without an age, t top countries, g German partner schools, url the school's own page */
+const VYJEZDY = {
+  erasmus: ["v programu Erasmus+", (v) => v.a || v.p || v.n || v.x],
+  staz: ["s odbornou stáží v cizině", (v) => v.s],
+  mesic: ["s pobytem aspoň na měsíc", (v) => v.m],
+  nemecko: ["se společným projektem s německou školou", (v) => v.g],
+};
+const ZEME = { AT: "do Rakouska", BE: "do Belgie", BG: "do Bulharska", CH: "do Švýcarska", CY: "na Kypr", DE: "do Německa", DK: "do Dánska", EE: "do Estonska",
+  EL: "do Řecka", ES: "do Španělska", FI: "do Finska", FR: "do Francie", HR: "do Chorvatska", HU: "do Maďarska", ID: "do Indonésie", IE: "do Irska",
+  IN: "do Indie", IS: "na Island", IT: "do Itálie", JP: "do Japonska", LT: "do Litvy", LU: "do Lucemburska", LV: "do Lotyšska", MK: "do Severní Makedonie",
+  MT: "na Maltu", NL: "do Nizozemska", NO: "do Norska", PH: "na Filipíny", PL: "do Polska", PT: "do Portugalska", RO: "do Rumunska", SE: "do Švédska",
+  SI: "do Slovinska", SK: "na Slovensko", TR: "do Turecka", UK: "do Británie", US: "do USA" };
+const jezdi = (s, druh) => Boolean(s.v && VYJEZDY[druh][1](s.v));
+function vyjezdyText(s) {
+  const v = s.v, vety = [];
+  if (!v) return "";
+  if (v.a) vety.push(`Erasmus+ s akreditací z výzvy ${v.a}${v.p ? `, poslední projekt z výzvy ${v.p}` : ""}`);
+  else if (v.p) vety.push(`Erasmus+, poslední projekt z výzvy ${v.p}`);
+  if (v.n) {
+    const druhy = [v.s ? (v.s === v.n ? (v.n === 1 ? "odborná stáž" : "jen odborné stáže") : `z toho ${plural(v.s, "odborná stáž", "odborné stáže", "odborných stáží")}`) : "", v.m ? `${cz.format(v.m)} aspoň na měsíc` : ""];
+    const [prvni, druha] = (v.t || []).map((z) => ZEME[z] || z);
+    const kam = druha ? `nejvíc ${prvni} a ${druha.split(" ")[0] === prvni.split(" ")[0] ? druha.replace(/^\S+ /, "") : druha}` : prvni;
+    vety.push([`V letech 2022–2024: ${plural(v.n, "výjezd žáka", "výjezdy žáků", "výjezdů žáků")} ve věku 15–19 let`, ...druhy, kam].filter(Boolean).join(", "));
+  }
+  if (v.x && (v.x >= 5 || !v.n)) vety.push(`${v.n ? "K tomu" : "V letech 2022–2024:"} ${plural(v.x, "výjezd", "výjezdy", "výjezdů")} bez uvedeného věku`);
+  if (v.g) vety.push(`Společný projekt s německou školou: ${v.g.slice(0, 2).join(", ")}${v.g.length > 2 ? ` a ${plural(v.g.length - 2, "další", "další", "dalších")}` : ""}`);
+  return vety.map((veta) => veta + ".").join(" ");
+}
+function vyjezdyRadek(s, trida) {
+  const text = vyjezdyText(s), stranka = s.v && web(s.v.url);
+  if (!text && !stranka) return null;
+  return el("p", { class: trida }, `Výjezdy do zahraničí: ${text}${text ? " " : ""}`, stranka ? el("a", { href: stranka }, text ? "Stránka školy o výjezdech" : "stránka školy o výjezdech") : "");
 }
 
 /* ------------------------------------------------------------------ matching */
@@ -99,6 +135,7 @@ function filtruj() {
     const s = SKOLY[p.s], obor = OBORY[p.k];
     if (F.kraj !== "" && s.k !== Number(F.kraj)) continue;
     if (F.dm && !s.d && s.dk > 1) continue;
+    if (F.vyjezdy && !jezdi(s, F.vyjezdy)) continue;
     if (F.misto && s.km > F.okruh) continue;
     if (!projde(p, obor, shody.get(p.k))) continue;
     if (slova.length) {
@@ -180,6 +217,7 @@ function radekSkoly(r) {
     el("p", { class: "skola-kde" }, [s.a, { kraj: "krajská", obec: "obecní", stát: "státní", soukromý: "soukromá", církev: "církevní" }[s.z] || s.z,
       bydleni, s.m ? `učí na ${s.m} místech, ověřte které platí pro obor` : ""].filter(Boolean).join(" · ")),
     s.e ? el("p", { class: "skola-kde" }, `Maturita ${META.rok}: ` + s.e.map(([g, podil, n]) => `${g} ${podil} % z ${n} přihlášených`).join(", ")) : null,
+    vyjezdyRadek(s, "skola-kde"),
     el("ul", { class: "programy" }, ...ukazat.map(radekProgramu)),
     vse ? null : el("button", { type: "button", class: "odkaz", onclick: () => { rozbalene.add(r.i); $(`s-${s.i}`).replaceWith(radekSkoly(r)); } },
       `Ukázat i ${plural(r.programy.length - 4, "další obor", "další obory", "dalších oborů")}`),
@@ -191,11 +229,11 @@ function radekSkoly(r) {
 }
 function kresliSeznam() {
   const seznam = $("seznam"), kusy = vysledek.slice(0, zobrazeno).map(radekSkoly);
-  seznam.replaceChildren(...(kusy.length ? kusy : [el("li", { class: "prazdno" }, `Těmto filtrům neodpovídá žádná škola. Zvětšete okruh, přidejte další cestu${F.temata.length ? ", vypněte téma" : ""} nebo povolte školné.`)]));
+  seznam.replaceChildren(...(kusy.length ? kusy : [el("li", { class: "prazdno" }, `Těmto filtrům neodpovídá žádná škola. Zvětšete okruh, přidejte další cestu${F.temata.length ? ", vypněte téma" : ""}${F.vyjezdy ? ", zrušte filtr výjezdů" : ""} nebo povolte školné.`)]));
   $("dalsi").hidden = vysledek.length <= zobrazeno;
   const programu = vysledek.reduce((n, r) => n + r.programy.length, 0), souhrn = $("souhrn");
   const kde = F.misto ? ` do ${F.okruh} km od obce ${F.misto.n}` : F.kraj !== "" ? `, ${META.kraje[F.kraj]}` : " v celé ČR";
-  souhrn.replaceChildren(`${plural(vysledek.length, "škola", "školy", "škol")}${kde}`,
+  souhrn.replaceChildren(`${plural(vysledek.length, "škola", "školy", "škol")}${F.vyjezdy ? " " + VYJEZDY[F.vyjezdy][0] : ""}${kde}`,
     el("small", {}, `${plural(programu, "obor nebo zaměření", "obory nebo zaměření", "oborů a zaměření")}, ` +
       `${{ 0: "bez školného", vse: "s jakýmkoli školným" }[F.cena] || `školné do ${cz.format(F.cena)} Kč ročně`}. Čísla jsou z přijímaček ${META.rok} a nejsou hranicí pro rok 2027. `,
       el("a", { href: "#zdroje" }, "Jak je číst")));
@@ -282,7 +320,7 @@ function promitniFiltry() { /* state -> controls, after a reload or a reset */
   for (const [t] of TYPY) { const r = $(`typ-${t}-${F.typy[t] ?? 1}`); if (r) r.checked = true; }
   for (const c of ["v", "o", "u"]) $(`cesta-${c}`).checked = F.cesty.includes(c);
   $("jen-sedi").checked = F.jenSedi; $("okruh").value = F.okruh; $("kraj").value = F.kraj; $("dm").checked = F.dm;
-  $("cena").value = F.cena; $("forma").value = F.forma; $("snadne").checked = F.snadne;
+  $("cena").value = F.cena; $("forma").value = F.forma; $("vyjezdy").value = F.vyjezdy; $("snadne").checked = F.snadne;
   $("znevyhodneni").checked = F.znevyhodneni; $("nenabizene").checked = F.nenabizene; $("text").value = F.text;
   $("razeni").value = F.razeni; nastavMisto(F.misto);
 }
@@ -313,7 +351,7 @@ function pripravFiltry() {
   const bool = { "jen-sedi": "jenSedi", dm: "dm", snadne: "snadne", znevyhodneni: "znevyhodneni", nenabizene: "nenabizene" };
   for (const [id, k] of Object.entries(bool)) $(id).addEventListener("change", (e) => { F[k] = e.target.checked; obnov(); });
   for (const c of ["v", "o", "u"]) $(`cesta-${c}`).addEventListener("change", () => { F.cesty = ["v", "o", "u"].filter((x) => $(`cesta-${x}`).checked); obnov(); });
-  for (const id of ["cena", "forma", "razeni"]) $(id).addEventListener("change", (e) => { F[id] = e.target.value; obnov(); });
+  for (const id of ["cena", "forma", "vyjezdy", "razeni"]) $(id).addEventListener("change", (e) => { F[id] = e.target.value; obnov(); });
   $("okruh").addEventListener("change", (e) => { F.okruh = Number(e.target.value); obnov(); });
   $("kraj").addEventListener("change", (e) => { const k = e.target.value; nastavMisto(null); F.kraj = k; $("kraj").value = k; obnov(); });
   let cekani;
@@ -385,6 +423,23 @@ function kresliFormy() {
       `${plural(META.pocty.forem[f] || 0, "nabídka", "nabídky", "nabídek")} po 9. třídě`)))));
   $("zkracene-pocet").textContent = `${plural(META.pocty.zkracenych_skol, "škola", "školy", "škol")} v ${META.pocty.zkracenych} nabídkách`;
 }
+/* Four kinds of going abroad with the school; each button opens the schools the matching filter finds. */
+function kresliVyjezdy() {
+  const v = META.vyjezdy, nabizi = new Set(PROGRAMY.filter((p) => p.o).map((p) => p.s));
+  const radky = [
+    ["erasmus", "Výjezd skupiny s učitelem", "2 až 30 dní", "Část třídy nebo víc žáků najednou na partnerskou školu v jiné zemi.", plural(v.skupina, "žák", "žáci", "žáků")],
+    ["mesic", "Pobyt jednotlivce na cizí škole", "10 dní až rok", "Žák chodí do tamní školy a bydlí v rodině nebo na internátu.", `${plural(v.kratky, "žák", "žáci", "žáků")} do měsíce, ${cz.format(v.dlouhy)} na měsíc a déle`],
+    ["staz", "Odborná stáž", "10 dní až rok", "Praxe ve firmě nebo škole pro žáky odborných škol a učilišť.", `${plural(v.staz + v.dlouha_staz, "žák", "žáci", "žáků")}, z toho ${cz.format(v.dlouha_staz)} na tři měsíce a déle`],
+    ["nemecko", "Výměna s německou školou", "podle domluvy škol", "Společný projekt dvou škol s příspěvkem Česko-německého fondu budoucnosti.", "počet žáků fond neuvádí"],
+  ];
+  $("vyjezdy-rok").textContent = v.rok;
+  $("vyjezdy-telo").append(...radky.map(([druh, nazev, doba, popis, zaku]) => {
+    const skol = SKOLY.filter((s, i) => nabizi.has(i) && jezdi(s, druh)).length;
+    return el("tr", {}, el("th", { scope: "row" }, nazev), el("td", {}, doba), el("td", {}, popis), el("td", { "data-popis": `V roce ${v.rok}` }, nb(zaku)),
+      el("td", {}, el("button", { type: "button", class: "odkaz", onclick: () => { F = { ...vychozi(), vyjezdy: druh, cena: "vse", znevyhodneni: true }; promitniFiltry(); obnov(); location.hash = "hledat"; } },
+        `${plural(skol, "škola", "školy", "škol")} ${VYJEZDY[druh][0]}`)));
+  }));
+}
 const polozky = (dvojice) => el("dl", {}, ...dvojice.filter(([, v]) => v).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, nb(v))]));
 /* A hand-kept route; when it names one registered programme, last year's admission numbers and the Přidat button come with it. */
 function zaznamCesty(c) {
@@ -397,10 +452,10 @@ function kresliVrstvy() {
   $("cesty-seznam").replaceChildren(...SKUPINY_CEST.map(([typ, nadpis, popis]) => [META.cesty.filter((c) => c.typ === typ), nadpis, popis]).filter(([c]) => c.length)
     .map(([c, nadpis, popis]) => el("section", { class: "skupina" }, el("h2", {}, nadpis), el("p", {}, popis), el("div", { class: "zaznamy" }, ...c.map(zaznamCesty)))));
   for (const typ of ["stat", "stipendium"]) $(`${typ}-seznam`).replaceChildren(el("div", { class: "zaznamy" }, ...META.cesty.filter((c) => c.typ === typ).map(zaznamCesty)));
-  const stavy = { otevreno: "lze se ještě hlásit na 2027/28", overit: "přihlášky běží, ověřte, zda berou po 9. třídě", uzavreno: "na 2027/28 už uzavřeno", prubezne: "podle školy a programu" };
-  $("zahranici-seznam").replaceChildren(el("div", { class: "zaznamy" }, ...META.zahranici.map((z) => el("article", { class: "zaznam" }, el("h3", {}, z.program),
+  const stavy = { otevreno: "lze se ještě hlásit na 2027/28", overit: "přihlášky běží, ověřte, zda berou po 9. třídě", uzavreno: "na 2027/28 už uzavřeno", prubezne: "podle školy a programu", pozdeji: "až ze střední školy", volna: "jen na uvolněná místa" };
+  for (const skupina of ["skola", "sam", "misto"]) $(`zahranici-${skupina}`).replaceChildren(...META.zahranici.filter((z) => z.skupina === skupina).map((z) => el("article", { class: "zaznam" }, el("h3", {}, z.program),
     el("p", { class: "kdo" }, [z.zeme, z.delka, z.kvalifikace].filter(Boolean).join(" · ")), el("p", { class: `stav ${z.stav}` }, stavy[z.stav] || z.stav),
-    polozky([["Pro koho", z.kdo], ["Hradí se", z.hradi], ["Platí rodina", z.rodina], ["Kdy", z.kdy]]), zdroj(z)))));
+    polozky([["Jazyk", z.jazyk], ["Pro koho", z.kdo], ["Hradí se", z.hradi], ["Platí rodina", z.rodina], ["Kdy", z.kdy]]), zdroj(z))));
 }
 function kresliDomovy() {
   const kraj = Number($("dm-kraj").value), d = DOMOVY.filter((x) => x.k === kraj);
@@ -420,6 +475,7 @@ function kresliVyber() {
     const s = SKOLY[p.s], o = OBORY[p.k];
     return el("li", {}, el("div", {}, el("b", {}, o.n), p.z ? `, ${p.z}` : "", el("p", {}, `${s.n}, ${s.a}`),
       el("p", { class: "drobne" }, [CESTA[o.g], delka(p.d), FORMY[p.f][0], cenaText(p), s.d ? "vlastní domov mládeže" : ""].filter(Boolean).join(" · ")),
+      vyjezdyRadek(s, "drobne"),
       el("div", { class: "cisla" }, ...cisla(p)), web(s.w) ? el("a", { href: s.w }, "Web školy") : ""),
       el("div", { class: "ovl" },
         el("button", { type: "button", "aria-label": `Posunout výš: ${o.n}, ${s.n}`, disabled: i === 0, onclick: () => posun(k, -1) }, "↑"),
@@ -456,12 +512,12 @@ async function start(predtim = {}) {
   document.querySelectorAll("[data-stav]").forEach((n) => { n.textContent = den(datum(META.stav), true); });
   nactiVyber(); ulozVyber();
   pripravFiltry(); pripravMapu(); promitniFiltry(); obnov();
-  kresliTerminy(); kresliFormy(); kresliVrstvy(); kresliVyber();
+  kresliTerminy(); kresliFormy(); kresliVyjezdy(); kresliVrstvy(); kresliVyber();
   $("dm-kraj").addEventListener("change", kresliDomovy); kresliDomovy();
   addEventListener("hashchange", ukazPohled); ukazPohled();
   addEventListener("claude:export", (e) => e.detail.setRows("#seznam", vysledek.flatMap((r) => r.programy.map((p) => ({
     Škola: r.s.n, Adresa: r.s.a, Obor: OBORY[p.k].n, Kód: p.k, Zaměření: p.z || "", Délka: delka(p.d), Forma: FORMY[p.f][0], Školné: cenaText(p),
-    [`Přihlášek na místo ${META.rok}`]: p.u ?? "", "Nejnižší skóre přijatých": p.mn ?? "", "Domov mládeže": r.s.d ? `${r.s.d} lůžek` : "", Web: r.s.w || "",
+    [`Přihlášek na místo ${META.rok}`]: p.u ?? "", "Nejnižší skóre přijatých": p.mn ?? "", "Domov mládeže": r.s.d ? `${r.s.d} lůžek` : "", "Výjezdy do zahraničí": vyjezdyText(r.s) || (r.s.v ? r.s.v.url : ""), Web: r.s.w || "",
   })))));
   window.claude?.hot?.snapshot?.(() => ({ F }));
 }
