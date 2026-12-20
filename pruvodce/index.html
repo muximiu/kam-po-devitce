@@ -25,15 +25,16 @@
 
 <main id="obsah"><div class="sirka">
   <section class="krok" id="krok-1">
-    <div class="uvod"><h1 tabindex="-1">Co tě baví, i když to není na známky?</h1><p class="tise">Klepni na všechno, co sedí. Stačí tři.</p></div>
+    <div class="uvod"><h1 tabindex="-1">Co tě baví, i když to není na známky?</h1><p class="tise">Klepni na všechno, co sedí. Stačí tři.</p>
+      <button type="button" class="odkaz vim" id="vim">Už víš, jaký obor chceš? Najdi ho rovnou</button></div>
     <div class="veci" id="veci"></div>
-    <button type="button" class="odkaz" id="vim">Už vím, jaký obor chci</button>
   </section>
 
   <section class="krok" id="krok-2" hidden>
     <div class="uvod"><h1 tabindex="-1" id="smery-nadpis">Kam to může vést</h1><p class="tise" id="smery-popis">Vyber, co si chceš prohlédnout blíž.</p></div>
     <div class="otazka" id="potom-obal"><b id="potom-popis">Co po škole?</b><div class="volby" id="potom" role="group" aria-labelledby="potom-popis"></div></div>
     <div class="smery" id="smery"></div>
+    <p class="tise chybi" id="chybi" hidden></p>
     <div class="hledej"><label for="obor"><b id="obor-popis">Chybí ti tu něco?</b></label><input type="search" id="obor" placeholder="Napiš obor, třeba truhlář" autocomplete="off"><div class="naseptavac" id="obor-seznam"></div></div>
   </section>
 
@@ -72,7 +73,9 @@
       <p><b>Školy a obory</b> jsou z rejstříku škol ministerstva školství a z dat CERMATu. Průvodce ukazuje jen denní studium bez školného. Ostatní obory najdeš na <a href="../">podrobné stránce</a>.</p>
       <p><b>Stačilo tolik bodů</b> znamená nejnižší počet bodů z jednotné zkoušky, se kterým školy v letech <span data-roky></span> někoho přijaly. Školy přidávají známky a vlastní podmínky, takže to není slib.</p>
       <p><b>Popisy oborů, hodiny a řidičák</b> vycházejí z úředních rámcových programů na <a href="https://edu.gov.cz">edu.gov.cz</a>. Popisy jsme zkrátili. Hodiny jsou průměr za celé studium, zaokrouhlený, a do věd počítáme i informatiku. Škola si část hodin určuje sama.</p>
-      <p><b>Která činnost vede ke kterému oboru, je náš odhad.</b> Pomáhá nám databáze povolání <a href="https://www.onetcenter.org/database.html">O*NET 30.1</a> (U.S. Department of Labor, CC BY 4.0). Není to test osobnosti. Když ti nic nesedí, zkus výchovného poradce ve škole.</p>
+      <p><b>Která činnost vede ke kterému oboru, je náš odhad.</b> Profily zájmů činností i oborů počítáme z databáze povolání <a href="https://www.onetcenter.org/database.html">O*NET 30.1</a> (U.S. Department of Labor, CC BY 4.0). Není to test osobnosti. Když ti nic nesedí, zkus výchovného poradce ve škole.</p>
+      <p><b>Štítek jako Kybernetická bezpečnost</b> znamená jen, že ho škola napsala do názvu zaměření v přijímacím řízení. Co se pod ním učí, ukáže web školy. Škola, která téma učí bez zmínky v názvu, štítek nemá.</p>
+      <p><b>Vlastní termíny školy</b> (třeba registrace na vojenskou školu) bereme z jejího webu a známe je jen u škol, kde jsme je hledali.</p>
       <p><b>Co si stránka pamatuje.</b> Tvoje volby zůstanou jen v tomhle prohlížeči. Obec ani body se neukládají.</p>
       <p>Polohy obcí a škol © ČÚZK (CC BY 4.0).</p>
     </details>
