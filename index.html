@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Kam po devítce</title>
+<meta name="claude:search" content="Interaktivní průvodce středními školami v Česku pro žáky 9. tříd, kteří nastupují v září 2027. Filtry podle zájmu, typu osobnosti (RIASEC), oboru, místa, ceny, formy studia a domova mládeže, mapa škol, zájem uchazečů a skóre přijatých, termíny přihlášek, dálkové a distanční studium, internáty a stipendia v zahraničí. Hledání střední školy, přijímačky, učební obory, gymnázia.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+
+<header class="hlava">
+  <div class="hlava-radek">
+    <p class="znacka">Kam po devítce</p>
+    <p class="nejblizsi" id="nejblizsi" role="status"></p>
+  </div>
+  <nav class="navigace" aria-label="Části průvodce">
+    <a href="#hledat">Najít školu</a>
+    <a href="#cesty">Mapa cest</a>
+    <a href="#prihlaska">Jak se hlásit</a>
+    <a href="#jinak">Dálkově a jinak</a>
+    <a href="#internat">Internát a stipendia</a>
+    <a href="#zahranici">Zahraničí</a>
+    <a href="#terminy">Termíny</a>
+    <a href="#zdroje">Odkud to víme</a>
+    <a href="#vyber" class="nav-vyber">Můj výběr <span id="pocet-vyber">0</span></a>
+  </nav>
+</header>
+
+<main id="obsah" tabindex="-1">
+
+<section class="pohled" id="pohled-hledat" data-pohled="hledat">
+  <div class="uvod">
+    <h1>Najděte střední školu, která sedí</h1>
+    <p>Všechny střední školy a konzervatoře v Česku, kam se dá nastoupit po 9. třídě. Na začátku vidíte obory bez školného, které školy nabízely v roce <span data-rok></span>.</p>
+  </div>
+  <div class="hledani">
+    <form class="filtry" id="filtry" autocomplete="off">
+      <button type="button" class="filtry-prepinac" id="filtry-prepinac" aria-expanded="false" aria-controls="filtry-telo">Upravit, co hledáte</button>
+      <div class="filtry-telo" id="filtry-telo">
+        <fieldset>
+          <legend>Co vás baví</legend>
+          <div class="cipy" id="oblasti"></div>
+          <details class="typy" id="typy-obal">
+            <summary>Nevíte? Ohodnoťte šest typů činností</summary>
+            <p class="drobne">Orientační pomůcka podle Hollandovy typologie zájmů, ne psychologický test. Podrobnější je úřední <a href="https://www.infoabsolvent.cz/Profitest">Profitest</a> (asi 45 minut), poradit umí i výchovný poradce ve škole.</p>
+            <div id="typy"></div>
+            <label class="zaskrt"><input type="checkbox" id="jen-sedi"> Obory, které k vám sedí méně, úplně skrýt</label>
+            <p class="drobne" id="typy-vysledek" aria-live="polite"></p>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend>Jakou cestou</legend>
+          <div class="cesty-volby" id="cesty-volby">
+            <label class="cesta-volba linka-v"><input type="checkbox" id="cesta-v" value="v" checked><span><b>Gymnázium a lyceum</b>všeobecná maturita, 4 roky, počítá se s dalším studiem</span></label>
+            <label class="cesta-volba linka-o"><input type="checkbox" id="cesta-o" value="o" checked><span><b>Odborná maturita</b>obor a maturita, 4 roky</span></label>
+            <label class="cesta-volba linka-u"><input type="checkbox" id="cesta-u" value="u" checked><span><b>Výuční list</b>řemeslo nebo služby, 3 roky, bez jednotné zkoušky</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Kde</legend>
+          <div class="pole misto-pole">
+            <label for="misto">Odkud budete dojíždět</label>
+            <input type="text" id="misto" role="combobox" aria-expanded="false" aria-controls="misto-seznam" aria-autocomplete="list" placeholder="Napište obec">
+            <ul id="misto-seznam" role="listbox" hidden></ul>
+          </div>
+          <div class="dvojice">
+            <div class="pole"><label for="okruh">Okruh</label>
+              <select id="okruh"><option value="10">do 10 km</option><option value="20">do 20 km</option><option value="30" selected>do 30 km</option><option value="50">do 50 km</option><option value="100">do 100 km</option></select></div>
+            <div class="pole"><label for="kraj">Kraj</label>
+              <select id="kraj"><option value="">celá ČR</option></select></div>
+          </div>
+          <label class="zaskrt"><input type="checkbox" id="dm"> Jen školy, které mají domov mládeže do 1 km</label>
+          <p class="drobne">Obec se nikam neukládá. Vzdálenost je vzdušnou čarou.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Podmínky</legend>
+          <div class="dvojice">
+            <div class="pole"><label for="cena">Školné</label>
+              <select id="cena"><option value="0">bez školného</option><option value="24000">do 2 000 Kč měsíčně</option><option value="42000">do 3 500 Kč měsíčně</option><option value="60000">do 5 000 Kč měsíčně</option><option value="120000">do 10 000 Kč měsíčně</option><option value="vse">jakékoli i nezjištěné</option></select></div>
+            <div class="pole"><label for="forma">Forma</label>
+              <select id="forma"><option value="">všechny</option><option value="d">denní</option><option value="k">dálková</option><option value="o">distanční</option><option value="m">kombinovaná</option><option value="v">večerní</option></select></div>
+          </div>
+          <label class="zaskrt"><input type="checkbox" id="snadne"><span>V roce <span data-rok></span> měl místo každý, kdo splnil podmínky</span></label>
+          <label class="zaskrt"><input type="checkbox" id="znevyhodneni"> I obory určené hlavně žákům se zdravotním znevýhodněním</label>
+          <label class="zaskrt"><input type="checkbox" id="nenabizene"><span>I obory, které má škola v rejstříku, ale v roce <span data-rok></span> je nenabízela</span></label>
+        </fieldset>
+        <button type="button" class="odkaz" id="zrusit">Zrušit všechny filtry</button>
+      </div>
+    </form>
+
+    <div class="vysledky">
+      <div class="mapa-obal">
+        <div class="mapa-lista"><button type="button" id="cela-cr" hidden>Celá ČR</button></div>
+        <svg id="mapa" role="img" aria-label="Mapa škol, které odpovídají filtrům"></svg>
+        <div class="tip" id="tip" hidden></div>
+        <p class="mapa-popis">Tečka je škola. Kliknutím na kraj mapu přiblížíte, kliknutím na tečku školu otevřete.</p>
+      </div>
+      <div class="souhrn">
+        <p id="souhrn" aria-live="polite"></p>
+        <div class="souhrn-ovladani">
+          <label class="hledat-text"><span>Hledat</span><input type="search" id="text" placeholder="škola, obor, zaměření"></label>
+          <label><span>Řadit</span><select id="razeni"><option value="auto">podle shody a vzdálenosti</option><option value="km">podle vzdálenosti</option><option value="zajem">od nejmenšího zájmu</option><option value="nazev">podle obce</option></select></label>
+        </div>
+      </div>
+      <ol class="skoly" id="seznam"></ol>
+      <button type="button" class="dalsi" id="dalsi" hidden>Zobrazit další školy</button>
+    </div>
+  </div>
+</section>
+
+<section class="pohled" id="pohled-cesty" data-pohled="cesty" hidden>
+  <div class="uvod"><h1>Mapa cest od 9. třídy</h1>
+  <p>Každá linka je jedna cesta, délka odpovídá počtu let v denním studiu. Nedenní formy smějí trvat nejvýš o rok déle.</p></div>
+  <figure class="schema">
+    <div class="schema-posun" tabindex="0" role="group" aria-label="Schéma cest, dá se posouvat do stran">
+    <svg viewBox="0 0 920 470" role="img" aria-label="K maturitě vedou čtyřleté obory, k výučnímu listu tříleté. Po tříletém učebním oboru lze pokračovat dvouletou nástavbou k maturitě. Konzervatoř trvá šest let.">
+      <defs><marker id="sipka" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g class="sv-osa">
+        <line x1="190" y1="40" x2="190" y2="440"/><line x1="290" y1="40" x2="290" y2="440"/><line x1="390" y1="40" x2="390" y2="440"/><line x1="490" y1="40" x2="490" y2="440"/><line x1="590" y1="40" x2="590" y2="440"/><line x1="690" y1="40" x2="690" y2="440"/><line x1="790" y1="40" x2="790" y2="440"/>
+        <text x="190" y="26">9. třída</text><text x="290" y="26">1 rok</text><text x="390" y="26">2 roky</text><text x="490" y="26">3 roky</text><text x="590" y="26">4 roky</text><text x="690" y="26">5 let</text><text x="790" y="26">6 let</text>
+      </g>
+      <g class="sv-nazvy">
+        <text x="0" y="82">Gymnázium, lyceum</text><text x="0" y="150">Odborná škola</text><text x="0" y="218">Učební obor</text><text x="0" y="286">Dvouletý učební obor</text><text x="0" y="354">Konzervatoř</text><text x="0" y="422">Zkrácené studium</text>
+      </g>
+      <g class="sv-v"><line x1="190" y1="77" x2="590" y2="77"/><circle cx="190" cy="77" r="7"/><circle cx="590" cy="77" r="9"/></g>
+      <text class="sv-cil" x="606" y="82">maturita, pak nejčastěji vysoká škola</text>
+      <g class="sv-o"><line x1="190" y1="145" x2="590" y2="145"/><circle cx="190" cy="145" r="7"/><circle cx="590" cy="145" r="9"/></g>
+      <text class="sv-cil" x="606" y="150">maturita a odbornost</text>
+      <g class="sv-u"><line x1="190" y1="213" x2="490" y2="213"/><circle cx="190" cy="213" r="7"/></g>
+      <g class="sv-o sv-carky"><line x1="490" y1="213" x2="690" y2="213"/><circle cx="690" cy="213" r="9"/></g>
+      <g class="sv-u"><circle cx="490" cy="213" r="9"/></g>
+      <text class="sv-cil sv-stred" x="490" y="242">výuční list</text><text class="sv-cil sv-stred" x="590" y="203">nástavba</text><text class="sv-cil" x="706" y="218">maturita</text>
+      <g class="sv-u"><line x1="190" y1="281" x2="390" y2="281"/><circle cx="190" cy="281" r="7"/><circle cx="390" cy="281" r="9"/></g>
+      <text class="sv-cil" x="406" y="286">výuční list, hlavně pro žáky se znevýhodněním</text>
+      <g class="sv-o"><line x1="190" y1="349" x2="790" y2="349"/><circle cx="190" cy="349" r="7"/><circle cx="590" cy="349" r="9" class="sv-duta"/><circle cx="790" cy="349" r="9"/></g>
+      <text class="sv-cil sv-stred" x="590" y="378">maturita možná</text><text class="sv-cil" x="806" y="354">absolutorium</text>
+      <g class="sv-u sv-carky"><line x1="590" y1="417" x2="790" y2="417"/><circle cx="790" cy="417" r="9"/></g><g class="sv-u"><circle cx="590" cy="417" r="9" class="sv-duta"/></g>
+      <text class="sv-cil sv-konec" x="574" y="422">nejdřív první obor</text><text class="sv-cil" x="806" y="422">druhý obor</text>
+    </svg></div>
+    <figcaption>Nejrychlejší běžná cesta k výučnímu listu trvá tři roky, k maturitě čtyři. Zkrácené studium na rok nebo dva existuje, ale až pro toho, kdo už jeden střední obor má. Nástavba jsou dva roky po tříletém vyučení, přijímá se na ni s jednotnou zkouškou a končí maturitou. Absolutorium je závěrečná zkouška konzervatoře.</figcaption>
+  </figure>
+  <div class="sloupce">
+    <div>
+      <h2>Dá se to zkrátit?</h2>
+      <dl class="otazky">
+        <dt>Jednoletý nebo dvouletý intenzivní kurz k maturitě po 9. třídě</dt>
+        <dd>Zákon ho nezná. Zkrácené studium k maturitě (1–2 roky) je jen pro toho, kdo už maturitu z jiného oboru má <cite>§ 85</cite>. Zkrácené studium k výučnímu listu je pro toho, kdo má jiný výuční list nebo prošel posledním ročníkem maturitního oboru <cite>§ 84</cite>. V roce <span data-rok></span> ho nabízelo <span id="zkracene-pocet"></span>.</dd>
+        <dt>Přeskočení ročníku</dt>
+        <dd>Jde jen u mimořádně nadaného žáka a po zkouškách z vynechaného učiva. Rozhoduje ředitel <cite>§ 17 odst. 3</cite>.</dd>
+        <dt>Individuální vzdělávací plán</dt>
+        <dd>Ředitel ho může povolit i z jiných závažných důvodů než kvůli znevýhodnění nebo nadání. Upraví se docházka a rozložení učiva, obsah zůstává <cite>§ 18</cite>.</dd>
+        <dt>Přijetí rovnou do vyššího ročníku</dt>
+        <dd>Možné, když škola uzná předchozí vzdělání, třeba rok v zahraničí. Ředitel může žádat rozdílovou zkoušku <cite>§ 63 a § 70</cite>.</dd>
+        <dt>Zkoušky bez docházky</dt>
+        <dd>Stupeň vzdělání lze získat i po složení zkoušek ze všech předmětů za všechny ročníky a závěrečné nebo maturitní zkoušky <cite>§ 113d</cite>. Školy to nabízejí zřídka, ptejte se předem.</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Čím se cesty liší</h2>
+      <dl class="otazky">
+        <dt>Gymnázium</dt>
+        <dd>Nechává volbu otevřenou a počítá s vysokou školou. Samo žádnou profesi nedá.</dd>
+        <dt>Lyceum</dt>
+        <dd>Je mezi gymnáziem a odbornou školou. Už má směr, třeba technický, ekonomický, zdravotnický nebo pedagogický, a také počítá s dalším studiem.</dd>
+        <dt>Odborná škola</dt>
+        <dd>Maturita a odbornost, se kterou se dá jít pracovat i studovat dál.</dd>
+        <dt>Učební obor</dt>
+        <dd>Řemeslo nebo služby s velkým podílem praxe. Za práci, která škole nebo firmě přináší příjem, dostávají žáci odměnu <cite>§ 122</cite>.</dd>
+        <dt>Výuční list i maturita najednou</dt>
+        <dd>Některé čtyřleté obory dají obojí. V seznamu je poznáte podle zaměření, ve kterém je kód s písmenem H, například 23-51-H/01.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="pohled" id="pohled-prihlaska" data-pohled="prihlaska" hidden>
+  <div class="uvod"><h1>Jak se hlásit</h1>
+  <p>Přihlášky na září 2027 se podávají od 1. do 22. února 2027. Jednotlivé kroky jsou podle školského zákona a metodiky ministerstva pro tento školní rok.</p></div>
+  <div class="sloupce">
+    <div>
+      <h2>Přihláška</h2>
+      <dl class="otazky">
+        <dt>Kdo ji podává a kde</dt>
+        <dd>Rodič. Buď elektronicky na <a href="https://dipsy.gov.cz/">dipsy.gov.cz</a>, kam se přihlásí třeba bankovní identitou, nebo na papíře do každé vybrané školy zvlášť se stejným pořadím oborů <cite>§ 60a</cite>.</dd>
+        <dt>Kolik oborů</dt>
+        <dd>Nejvýš tři bez talentové zkoušky a dva s talentovou. Stejný obor na jiné škole, v jiném zaměření nebo formě se počítá zvlášť <cite>§ 59 a § 60a</cite>.</dd>
+        <dt>Na pořadí záleží</dt>
+        <dd>Přijmou vás jen na jeden obor, a to na první v pořadí, na který výsledky stačí <cite>§ 60j</cite>. Na první místo dejte, co opravdu chcete, šanci jinde si tím nesnížíte. Aspoň jeden obor zvolte tak, aby vám přijetí vycházelo s rezervou. Po uzávěrce už pořadí změnit nejde.</dd>
+        <dt>Lékařský posudek</dt>
+        <dd>Řada oborů ho vyžaduje, učební i maturitní. Poznáte to z podmínek školy. Přikládá se už k přihlášce, takže se k dětskému lékaři objednejte v lednu <cite>§ 59 a § 60a</cite>.</dd>
+        <dt>Doporučení z poradny</dt>
+        <dd>Kdo má doporučení pedagogicko-psychologické poradny nebo speciálně pedagogického centra, může mít upravené podmínky zkoušky. Dokládá se s přihláškou, proto volejte poradně co nejdřív.</dd>
+        <dt>Konzervatoře</dt>
+        <dd>Mají vlastní přihlášku v listopadu a první kolo na rok 2027/28 už skončilo. Kdo se tam hlásil, tomu se konzervatoře počítají do dvou oborů s talentovou zkouškou. Koho v květnu přijme i jiná střední škola, ten o místo na konzervatoři přijde.</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Zkoušky a výsledky</h2>
+      <dl class="otazky">
+        <dt>Obory s maturitou</dt>
+        <dd>Jednotná zkouška z češtiny a matematiky. Můžete ji psát dvakrát a z každého předmětu se započítá lepší pokus. Tvoří nejméně 60 % hodnocení, u gymnázií se sportovní přípravou 40 %, zbytek určuje škola. Ta může stanovit i nejnižší počet bodů. Kdo ho nedosáhne, není přijat, ani když zůstanou volná místa <cite>§ 60i</cite>.</dd>
+        <dt>Obory s výučním listem</dt>
+        <dd>Jednotná zkouška se nekoná. Školy se dívají hlavně na vysvědčení, někde je pohovor.</dd>
+        <dt>Umělecké obory</dt>
+        <dd>Talentová zkouška místo jednotné. Gymnázia se sportovní přípravou chtějí obojí.</dd>
+        <dt>Výsledky 14. května 2027</dt>
+        <dd>Najdete je na dipsy.gov.cz a ve škole pod registračním číslem, dopis nechodí. Odvolání se podává řediteli do tří pracovních dnů, ale při nedostatku míst nepomůže <cite>§ 60l</cite>.</dd>
+        <dt>Když vás nepřijmou</dt>
+        <dd>Hlaste se do druhého kola 19.–24. května. Platí v něm znovu nejvýš tři a dva obory a počítá se dubnový výsledek jednotné zkoušky. Kdo někde přijatý je a chce to zkusit jinam, musí se místa nejdřív vzdát a zpátky ho nedostane <cite>§ 60k a § 60m</cite>.</dd>
+        <dt>Když volba nevyjde</dt>
+        <dd>Během studia se dá požádat o přestup na jinou školu nebo o změnu oboru, škola může chtít rozdílovou zkoušku <cite>§ 66</cite>.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="pozor"><h2>Na co se ptát na dni otevřených dveří</h2>
+    <ul>
+      <li>Jaké budou letos podmínky a nejnižší počet bodů?</li>
+      <li>Kolik se platí kromě školného: pomůcky, kurzy, pracovní oděv?</li>
+      <li>Kde je praxe a jak se tam žáci dostanou?</li>
+      <li>Kolik žáků odejde během prvního ročníku?</li>
+      <li>Jak pomáháte žákům s doporučením poradny?</li>
+      <li>Mají místo v domově mládeže i noví žáci a do kdy se tam hlásí?</li>
+    </ul></div>
+</section>
+
+<section class="pohled" id="pohled-jinak" data-pohled="jinak" hidden>
+  <div class="uvod"><h1>Dálkově, z domova a jinak</h1>
+  <p>Patnáctiletý se smí přihlásit i do nedenní formy studia. Vzdělání je rovnocenné a přijímačky i termíny jsou stejné <cite>§ 25 a § 59</cite>. Některé školy ale berou do nedenních forem jen dospělé, proto se vždy zeptejte.</p></div>
+  <div class="tabulka-posun"><table class="formy">
+    <thead><tr><th scope="col">Forma</th><th scope="col">Jak vypadá podle zákona</th><th scope="col">Nabídka <span data-rok></span></th></tr></thead>
+    <tbody id="formy-telo"></tbody>
+  </table></div>
+  <div class="pozor"><h2>Domácí škola na střední</h2>
+    <p>Individuální vzdělávání, jak ho znáte ze základní školy, platí jen pro povinnou školní docházku <cite>§ 41</cite>. Na střední ho nahrazuje distanční nebo dálková forma, případně denní studium s individuálním plánem.</p>
+    <p>Kdo studuje nedenní formou a nevydělává si, zůstává nezaopatřeným dítětem a zdravotní pojištění za něj platí stát <cite>zákon 117/1995 Sb., § 12</cite>. Online škola Erazim uvádí, že <a href="https://stredni.erazim.cz">žákovské jízdné platí jen pro denní formu</a>, do 18 let ale zůstává sleva podle věku.</p></div>
+  <div id="cesty-seznam"></div>
+</section>
+
+<section class="pohled" id="pohled-internat" data-pohled="internat" hidden>
+  <div class="uvod"><h1>Bydlení u školy a stipendia</h1>
+  <p>Pro žáky středních škol je určený <b>domov mládeže</b>. Může být přímo u školy, nebo společný pro celé město. Slovo internát zákon používá jen u škol pro žáky se speciálními potřebami.</p></div>
+  <div class="strop">
+    <p><b>3 112,50 Kč</b>nejvýš za lůžko a měsíc v pokoji do 3 lůžek</p>
+    <p><b>2 365,50 Kč</b>nejvýš za lůžko a měsíc v pokoji se 4 až 6 lůžky</p>
+    <p class="drobne">Strop pro domovy krajů, obcí a státu v roce 2027: 12,5 % a 9,5 % minimální mzdy 24 900 Kč <cite>vyhláška 108/2005 Sb.</cite>. Pro soukromé a církevní domovy neplatí. Strava se platí zvlášť.</p>
+  </div>
+  <div class="sloupce">
+    <div><h2>Přihláška do domova</h2>
+      <p>Přijetí na školu místo v domově nezaručuje. Podává se zvláštní přihláška na každý školní rok a termín si určuje domov. Rozhoduje ředitel domova podle vzdálenosti, dopravy a sociální situace <cite>vyhláška 108/2005 Sb., § 4</cite>.</p></div>
+    <div><h2>Co stojí škola bez školného</h2>
+      <p>Učebnice, pomůcky, obědy a dopravu obvykle platí rodina. Škola ale musí mít fond učebnic aspoň pro desetinu žáků a půjčuje z něj zdarma mimo jiné rodinám na dávkách <cite>§ 27</cite>.</p></div>
+  </div>
+  <h2>Státní a firemní školy</h2>
+  <div id="stat-seznam"></div>
+  <h2>Stipendia při studiu v Česku</h2>
+  <div id="stipendium-seznam"></div>
+  <h2>Domovy mládeže podle kraje</h2>
+  <div class="domovy-lista"><label for="dm-kraj">Kraj</label> <select id="dm-kraj"></select> <p id="dm-souhrn" aria-live="polite"></p></div>
+  <div class="tabulka-posun"><table class="domovy"><thead><tr><th scope="col">Domov</th><th scope="col">Obec</th><th scope="col">Zřizovatel</th><th scope="col" class="cislo">Lůžek</th></tr></thead><tbody id="dm-telo"></tbody></table></div>
+</section>
+
+<section class="pohled" id="pohled-zahranici" data-pohled="zahranici" hidden>
+  <div class="uvod"><h1>Zahraničí v angličtině a levně</h1>
+  <p id="zahranici-uvod">Na září 2027 ještě berou přihlášky čtyři dánská gymnázia s výukou v angličtině. Po devíti letech školy výslovně bere jen Birkerød, ostatních se zeptejte dřív, než začnete cokoli vyplňovat. Internát vyjde zhruba na 80 až 200 tisíc Kč ročně. Českou přihlášku podejte do 22. 2. 2027 tak jako tak.</p>
+  <p>Velká stipendia do USA a Británie už přihlášky uzavřela. Hlásit se o ně dá na podzim 2027 z prvního ročníku české střední školy.</p>
+  <p class="drobne">IB Diploma je mezinárodní maturita, dvouletý program. Pre-IB je přípravný rok před ní. A-levels jsou britská obdoba maturity. Přepočty na koruny jsou podle kurzu ČNB z 18. 12. 2026.</p></div>
+  <div id="zahranici-seznam"></div>
+  <div class="sloupce">
+    <div><h2>Když odjede na rok</h2>
+      <p>Ředitel české školy může studium přerušit nejvýš na dva roky, žák po tu dobu není žákem školy <cite>§ 66 odst. 5</cite>. Druhá možnost je individuální plán, při kterém místo zůstává <cite>§ 18</cite>. Dohodněte to před odjezdem.</p></div>
+    <div><h2>Když dostuduje venku</h2>
+      <p>Zahraniční vysvědčení uznává krajský úřad. Když se obsah liší jen zčásti, nařídí zkoušku, když podstatně, žádost zamítne. Maturitu ze státu EU, která tam otevírá vysokou školu, uzná <cite>§ 108</cite>. Diplom IB berou české vysoké školy i bez uznání <cite>zákon 111/1998 Sb., § 48</cite>.</p>
+      <p>U online škol předem ověřte, zda škola patří do vzdělávací soustavy svého státu. Před odjezdem požádejte ministerstvo školství o rozhodnutí, že se studium bere jako studium v Česku. Závisí na něm, jestli dítě zůstane nezaopatřené a pojištění za něj platí stát <cite>zákon 117/1995 Sb., § 12</cite>.</p></div>
+  </div>
+</section>
+
+<section class="pohled" id="pohled-terminy" data-pohled="terminy" hidden>
+  <div class="uvod"><h1>Kdy jednat</h1><p>Termíny přijímacího řízení pro nástup v září 2027 a uzávěrky programů z tohoto průvodce.</p></div>
+  <ol class="osa" id="osa"></ol>
+</section>
+
+<section class="pohled" id="pohled-vyber" data-pohled="vyber" hidden>
+  <div class="uvod"><h1>Můj výběr</h1><p>Seřaďte obory tak, jak byste je napsali do přihlášky. Výběr zůstává jen v tomto prohlížeči.</p></div>
+  <p class="vyber-stav" id="vyber-stav" aria-live="polite"></p>
+  <ol class="vyber" id="vyber-seznam"></ol>
+  <p class="vyber-akce"><button type="button" id="kopirovat">Zkopírovat jako text</button> <span id="kopirovat-stav" role="status"></span></p>
+</section>
+
+<section class="pohled" id="pohled-zdroje" data-pohled="zdroje" hidden>
+  <div class="uvod"><h1>Odkud to víme</h1><p>Stav údajů ke dni <span data-stav></span>.</p></div>
+  <div class="text">
+    <h2>Školy a obory</h2>
+    <p>Seznam škol, oborů, forem a domovů mládeže je z <a href="https://data.gov.cz/datov%C3%A9-sady?poskytovatel=https%3A%2F%2Frpp-opendata.egon.gov.cz%2Fodrpp%2Fzdroj%2Forg%C3%A1n-ve%C5%99ejn%C3%A9-moci%2F00022985">otevřených dat rejstříku škol</a> ministerstva školství. Rejstřík říká, co škola učit smí. Jestli obor opravdu otevřela, poznáme z <a href="https://data.cermat.gov.cz/data-a-analyticke-vystupy-jednotna-prijimaci-zkouska/agregovana-data-jpz.html">dat CERMATu</a>, státní organizace, která připravuje jednotnou zkoušku, odkud jsou i počty míst, přihlášek a výsledky.</p>
+    <p>Pro rok 2027/28 školy zveřejní kritéria a počty míst do konce ledna 2027. Do té doby ukazujeme rok <span data-rok></span>.</p>
+    <p>Hranice krajů a polohy škol a obcí jsou z <a href="https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx">otevřených dat ČÚZK</a> (© ČÚZK, licence CC BY 4.0). Hranice jsme pro mapu zjednodušili.</p>
+    <h2>Jak číst čísla z přijímaček <span data-rok></span></h2>
+    <p><b>Přihlášek na místo</b> počítá všechny přihlášky bez ohledu na pořadí. Každý jich mohl podat až pět, takže 2,8 přihlášky neznamenají téměř tři děti na jedno místo.</p>
+    <p><b>Jednotná zkouška přijatých</b> je průměr z češtiny a matematiky v procentech. Nejnižší hodnota ukazuje, kdo se vešel. Škola hodnotí i vysvědčení a další věci, proto to není hranice pro rok 2027.</p>
+    <p><b>Místo měl každý, kdo splnil podmínky</b> znamená, že nikoho neodmítli kvůli počtu míst. Škola ale může mít nejnižší počet bodů nebo jiné podmínky a některé obory kvůli nim odmítly většinu uchazečů. Kolik jich bylo, píšeme vedle.</p>
+    <p><b>Maturita</b> ukazuje, kolik procent přihlášených složilo společnou státní část, na jaře i na podzim dohromady. Počítají se jen ti, kdo maturovali poprvé, a skupiny aspoň o deseti žácích. Výsledek záleží hlavně na tom, koho škola přijímá, proto podle něj školy neřadíme.</p>
+    <h2>Školné</h2>
+    <p>Školy krajů, obcí a státu jsou bez školného. U soukromých a církevních uvádíme roční částku. Značka <b>podle školy</b> je z ceníku nebo webu školy, <b>podle katalogu</b> je z webu stredniskoly.cz a neověřili jsme ji. U částek <b>podle katalogu i webu školy</b> jsme stejné číslo našli i na stránkách školy, zkontrolujte ale, že patří k vašemu oboru. Kde částku nemáme, píšeme „školné nezjištěno“.</p>
+    <h2>Typy zájmů</h2>
+    <p>Používáme Hollandovu typologii profesních zájmů. Ke každému oboru jsme přiřadili jedno až tři nejbližší povolání a jejich profil převzali z americké databáze <a href="https://www.onetcenter.org/database.html">O*NET 30.1</a> (U.S. Department of Labor, licence CC BY 4.0). Přiřazení povolání je náš odhad. Gymnázia a lycea profil nemají, protože připravují na další studium, ne na povolání.</p>
+    <h2>Pravidla přijímání a zákon</h2>
+    <p>Termíny jsou z <a href="https://msmt.gov.cz/media/wp-content/uploads/2026/08/Casovy-harmonogram_2026-2027.pdf">harmonogramu ministerstva</a> a <a href="https://prijimacky.cermat.gov.cz/files/files/Pruvodce_pro_uchazece_2027.pdf">průvodce pro uchazeče</a>, paragrafy ze <a href="https://www.zakonyprolidi.cz/cs/2004-561/zneni-20270101">školského zákona ve znění od 1. 1. 2027</a>.</p>
+    <h2>Ručně ověřované údaje</h2>
+    <p>Dálkové a netradiční školy, stipendia a zahraničí jsme četli jednotlivě. U každého údaje je odkaz, datum a druh zdroje. Web školy nebo pořadatele znamená, že jde o jejich vlastní tvrzení.</p>
+    <h2>Co průvodce nedělá</h2>
+    <p>Neřadí školy od nejlepší po nejhorší a nehodnotí učitele. Před podáním přihlášky vždy zkontrolujte kritéria přímo u školy.</p>
+  </div>
+</section>
+
+</main>
+<footer class="pata"><p>Údaje ke dni <span data-stav></span>. Závazná jsou jen kritéria vyhlášená školou.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>
