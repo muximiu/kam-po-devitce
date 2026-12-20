@@ -100,6 +100,38 @@
    "p": "Gymnázia nechávají volbu otevřenou, lycea už mají směr. Obojí počítá s dalším studiem"
   }
  ],
+ "temata": [
+  {
+   "i": "ai",
+   "n": "Umělá inteligence",
+   "p": "Umělá inteligence a strojové učení",
+   "c": 3
+  },
+  {
+   "i": "kyber",
+   "n": "Kybernetická bezpečnost",
+   "p": "Kybernetická bezpečnost, bezpečnost sítí a dat",
+   "c": 13
+  },
+  {
+   "i": "robotika",
+   "n": "Robotika a automatizace",
+   "p": "Robotika, mechatronika a automatizace",
+   "c": 55
+  },
+  {
+   "i": "elektronika",
+   "n": "Elektronika",
+   "p": "Elektronika, digitální technika a internet věcí",
+   "c": 15
+  },
+  {
+   "i": "hry",
+   "n": "Vývoj her",
+   "p": "Vývoj a grafika počítačových her",
+   "c": 8
+  }
+ ],
  "pocty": {
   "skol": 1333,
   "programu": 5523,

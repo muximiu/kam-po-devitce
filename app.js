@@ -47,7 +47,7 @@ let SKOLY, PROGRAMY, OBORY, DOMOVY, META, MAPA, OBCE = null;
 let vysledek = [], zobrazeno = STRANKA, rozbalene = new Set();
 
 const vychozi = () => ({
-  oblasti: [], typy: {}, jenSedi: false, cesty: ["v", "o", "u"], misto: null, okruh: 30, kraj: "", dm: false, cena: "0",
+  oblasti: [], temata: [], typy: {}, jenSedi: false, cesty: ["v", "o", "u"], misto: null, okruh: 30, kraj: "", dm: false, cena: "0",
   forma: "", snadne: false, znevyhodneni: false, nenabizene: false, text: "", razeni: "auto",
 });
 let F = vychozi();
@@ -84,6 +84,7 @@ function projde(p, obor, sedi) {
   if (!F.znevyhodneni && p.v === 2) return false;
   if (obor.g === "j" ? F.cesty.length < 3 : !F.cesty.includes(obor.g === "p" ? "o" : obor.g)) return false;
   if (F.oblasti.length && !obor.a.some((a) => F.oblasti.includes(a))) return false;
+  if (F.temata.length && !(p.t && p.t.some((t) => F.temata.includes(t)))) return false;
   if (sedi !== null && F.jenSedi && sedi < 0.5) return false;
   if (F.forma && p.f !== F.forma) return false;
   if (F.cena !== "vse" && !(p.c !== undefined && p.c <= Number(F.cena))) return false;
@@ -190,7 +191,7 @@ function radekSkoly(r) {
 }
 function kresliSeznam() {
   const seznam = $("seznam"), kusy = vysledek.slice(0, zobrazeno).map(radekSkoly);
-  seznam.replaceChildren(...(kusy.length ? kusy : [el("li", { class: "prazdno" }, "Těmto filtrům neodpovídá žádná škola. Zvětšete okruh, přidejte další cestu nebo povolte školné.")]));
+  seznam.replaceChildren(...(kusy.length ? kusy : [el("li", { class: "prazdno" }, `Těmto filtrům neodpovídá žádná škola. Zvětšete okruh, přidejte další cestu${F.temata.length ? ", vypněte téma" : ""} nebo povolte školné.`)]));
   $("dalsi").hidden = vysledek.length <= zobrazeno;
   const programu = vysledek.reduce((n, r) => n + r.programy.length, 0), souhrn = $("souhrn");
   const kde = F.misto ? ` do ${F.okruh} km od obce ${F.misto.n}` : F.kraj !== "" ? `, ${META.kraje[F.kraj]}` : " v celé ČR";
@@ -277,6 +278,7 @@ function kresliTypy() {
 let PROGRAMY_OBORU;
 function promitniFiltry() { /* state -> controls, after a reload or a reset */
   document.querySelectorAll("#oblasti .cip").forEach((c) => c.setAttribute("aria-pressed", String(F.oblasti.includes(c.value))));
+  document.querySelectorAll("#temata .cip").forEach((c) => c.setAttribute("aria-pressed", String(F.temata.includes(c.value))));
   for (const [t] of TYPY) { const r = $(`typ-${t}-${F.typy[t] ?? 1}`); if (r) r.checked = true; }
   for (const c of ["v", "o", "u"]) $(`cesta-${c}`).checked = F.cesty.includes(c);
   $("jen-sedi").checked = F.jenSedi; $("okruh").value = F.okruh; $("kraj").value = F.kraj; $("dm").checked = F.dm;
@@ -296,6 +298,13 @@ function pripravFiltry() {
       F.oblasti = F.oblasti.includes(o.i) ? F.oblasti.filter((x) => x !== o.i) : [...F.oblasti, o.i];
       e.currentTarget.setAttribute("aria-pressed", String(F.oblasti.includes(o.i))); obnov();
     } }, o.n)));
+  /* A topic is a keyword in the focus name the school reported; the count is for the whole country, before other filters. */
+  $("temata").append(...META.temata.map((t) => el("button", { type: "button", class: "cip", value: t.i, "aria-pressed": "false",
+    title: `${t.p}. V roce ${META.rok} v celé ČR: ${plural(t.c, "nabídka", "nabídky", "nabídek")}.`,
+    onclick: (e) => {
+      F.temata = F.temata.includes(t.i) ? F.temata.filter((x) => x !== t.i) : [...F.temata, t.i];
+      e.currentTarget.setAttribute("aria-pressed", String(F.temata.includes(t.i))); obnov();
+    } }, t.n)));
   $("typy").append(...TYPY.map(([t, nazev, popis]) => el("fieldset", { class: "typ" }, el("legend", {}, nazev), el("p", {}, popis),
     el("div", { class: "mira" }, ...["nebaví", "napůl", "baví"].map((text, v) => el("label", {},
       el("input", { type: "radio", name: `typ-${t}`, id: `typ-${t}-${v}`, value: v, checked: v === 1, onchange: () => { F.typy[t] = v; obnov(); } }),

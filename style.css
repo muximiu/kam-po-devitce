@@ -71,6 +71,7 @@ legend { font: 600 1.05rem/1.2 var(--nadpis); padding: 0; margin-bottom: 0.6rem;
 .cip { border: 1px solid var(--linka); background: transparent; border-radius: 1.2em; padding: 0.22rem 0.7rem; font-size: 0.9rem; cursor: pointer; text-align: left; }
 .cip:hover { border-color: var(--duraz); }
 .cip[aria-pressed="true"] { background: var(--duraz); color: var(--duraz-text); border-color: var(--duraz); }
+.podnadpis { font: 600 0.95rem/1.3 var(--telo); margin-top: 0.5rem; }
 .typy summary { cursor: pointer; color: var(--duraz); text-decoration: underline; text-underline-offset: 0.15em; }
 .typy[open] { display: grid; gap: 0.6rem; }
 .typ { border: 0; border-top: 1px solid var(--linka); padding: 0.6rem 0 0.1rem; gap: 0.3rem; }
